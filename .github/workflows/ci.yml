@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Python package and dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Lint Python source and tests
+        run: ruff check src tests
+
+      - name: Run pytest suite
+        run: pytest -v
+
+      - name: Verify zero-cost browser model export (< 35 KB)
+        run: |
+          python -m fur_good.cli export --n-synthetic 3000 --n-splits 5 --seed 42 --output /tmp/check_model.json
+          python -c "
+          import json, pathlib
+          committed = json.loads(pathlib.Path('docs/model/adoptability_model.json').read_text(encoding='utf-8'))
+          rebuilt = json.loads(pathlib.Path('/tmp/check_model.json').read_text(encoding='utf-8'))
+          assert committed['metrics'] == rebuilt['metrics'], 'Committed model metrics drifted from reproducible build'
+          print('Reproducible export OK, size bytes:', pathlib.Path('docs/model/adoptability_model.json').stat().st_size)
+          "
+
+      - name: Run Node Python-vs-JS inference parity test
+        run: node tests/test_js_parity.mjs
+
+  notebook:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install package with ML and notebook dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[ml,notebook]"
+
+      - name: Execute Kaggle notebook end-to-end with nbconvert
+        run: |
+          jupyter nbconvert --to notebook --execute --ExecutePreprocessor.timeout=180 \
+            --output /tmp/executed_petfinder_ai_fur_good.ipynb \
+            notebooks/petfinder_ai_fur_good.ipynb

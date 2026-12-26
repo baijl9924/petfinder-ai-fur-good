@@ -1,0 +1,17 @@
+{
+  "name": "FurGood Copilot — Shelter Triage & Fundraising",
+  "short_name": "FurGood",
+  "description": "Zero-cost browser ML shelter triage, counterfactual listing coach, and adoption card studio for PetFinder.my.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f3ec",
+  "theme_color": "#0e4d45",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

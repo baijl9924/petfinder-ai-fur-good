@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0e4d45">
+  <meta name="description" content="FurGood Copilot: zero-cost browser ML shelter triage, counterfactual listing coach, and adoption micro-fundraising studio for PetFinder.my AI Fur Good.">
+  <title>FurGood Copilot | Zero-Cost Shelter Triage &amp; Fundraising</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a href="#main-heading" class="skip-link visually-hidden">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-group">
+        <img class="brand-logo" src="./icons/icon.svg" alt="" width="44" height="44">
+        <div>
+          <h1 id="main-heading" class="brand-title" tabindex="-1">FurGood Copilot</h1>
+          <p class="brand-sub">Shelter triage, free profile uplift coaching, and adoption cards for PetFinder.my</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="status-pill" id="model-status-pill">Loading model...</span>
+        <span class="status-pill warn">Offline Synthetic Demo</span>
+        <button type="button" class="btn btn-sm" id="theme-toggle" aria-label="Toggle color theme">Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs-nav-wrap" aria-label="Workspace sections">
+    <div class="container">
+      <div class="tablist" role="tablist" aria-label="FurGood Copilot tools">
+        <button type="button" class="tab-btn" role="tab" id="tab-triage" aria-selected="true" tabindex="0">Urgent Triage</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-coach" aria-selected="false" tabindex="-1">Profile Coach</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-share" aria-selected="false" tabindex="-1">Share &amp; Fundraise</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-transparency" aria-selected="false" tabindex="-1">Cost &amp; Transparency</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div id="live-status" class="visually-hidden" role="status" aria-live="polite"></div>
+
+    <!-- Tab 1: Urgent Pet Triage -->
+    <section role="tabpanel" id="panel-triage" aria-labelledby="tab-triage">
+      <div class="panel-inner">
+        <div class="notice-banner">
+          <span>
+            <strong>Zero-server privacy:</strong> All ML scoring runs locally inside your browser from a static &lt;30 KB JSON model ($0.00/mo hosting). CSV files never leave your device.
+          </span>
+          <span class="small-note" id="source-banner-note" style="margin:0;"></span>
+        </div>
+
+        <div class="kpi-grid" aria-label="Shelter queue summary">
+          <div class="kpi">
+            <div class="kpi-label">Pets in Queue</div>
+            <div class="kpi-value" id="kpi-total">0</div>
+            <div class="kpi-note">Scored client-side</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">High Long-Stay Risk</div>
+            <div class="kpi-value" id="kpi-high" style="color:var(--risk-high);">0</div>
+            <div class="kpi-note">Risk &ge; 45% (spotlight now)</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Average Stay Risk</div>
+            <div class="kpi-value" id="kpi-avg">0%</div>
+            <div class="kpi-note">Calibrated 100+ day risk</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Integrity Alerts</div>
+            <div class="kpi-value" id="kpi-flags" style="color:var(--accent);">0</div>
+            <div class="kpi-note">Duplicates, fee, or vet checks</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <button type="button" class="btn btn-primary" id="btn-load-sample">Load Sample Queue (12 pets)</button>
+              <label class="btn file-input-wrap" for="csv-upload">
+                <span>Upload PetFinder CSV</span>
+                <input type="file" id="csv-upload" accept=".csv,text/csv">
+              </label>
+            </div>
+            <div class="toolbar-group" role="group" aria-label="Queue filters">
+              <button type="button" class="filter-pill" data-filter="all" aria-pressed="true">All</button>
+              <button type="button" class="filter-pill" data-filter="high" aria-pressed="false">High Risk</button>
+              <button type="button" class="filter-pill" data-filter="flags" aria-pressed="false">Integrity Flags</button>
+              <button type="button" class="filter-pill" data-filter="dog" aria-pressed="false">Dogs</button>
+              <button type="button" class="filter-pill" data-filter="cat" aria-pressed="false">Cats</button>
+            </div>
+          </div>
+
+          <p class="small-note" id="queue-meta">Ranked by calibrated probability of remaining unadopted after 100+ days (AdoptionSpeed = 4).</p>
+
+          <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="queue-caption" style="margin-block-start:0.85rem;">
+            <table class="queue-table">
+              <caption id="queue-caption" class="visually-hidden">Shelter intake queue ranked by long-stay adoption risk</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Pet</th>
+                  <th scope="col"><button type="button" class="sort-btn" id="sort-risk">Long-Stay Risk &#9662;</button></th>
+                  <th scope="col">Age</th>
+                  <th scope="col">Photo / Vid</th>
+                  <th scope="col">Medical</th>
+                  <th scope="col">Alerts / Anti-Abuse</th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="queue-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Single-Pet Profile Coach -->
+    <section role="tabpanel" id="panel-coach" aria-labelledby="tab-coach" hidden="until-found">
+      <div class="panel-inner split-grid">
+        <div class="card">
+          <h2 class="card-title">Single-Pet Listing Audit</h2>
+          <p class="card-desc">Edit any shelter listing below to inspect real-time calibrated long-stay risk and zero-cost fixes.</p>
+
+          <form id="pet-form" aria-label="Pet listing audit form">
+            <fieldset>
+              <legend>Identity &amp; Demographics</legend>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="f-name">Pet Name</label>
+                  <input type="text" id="f-name" name="Name" placeholder="e.g. Kopi (leave blank for stray)">
+                </div>
+                <div class="field">
+                  <label for="f-type">Species</label>
+                  <select id="f-type" name="Type">
+                    <option value="1">Dog</option>
+                    <option value="2">Cat</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f-age">Age (months)</label>
+                  <input type="number" id="f-age" name="Age" min="0" max="240" value="72" inputmode="numeric">
+                </div>
+                <div class="field">
+                  <label for="f-gender">Gender</label>
+                  <select id="f-gender" name="Gender">
+                    <option value="1">Male</option>
+                    <option value="2">Female</option>
+                    <option value="3">Mixed Group</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f-breed1">Primary Breed</label>
+                  <select id="f-breed1" name="Breed1">
+                    <option value="307">Mixed Breed (Dog)</option>
+                    <option value="266">Domestic Short Hair (Cat)</option>
+                    <option value="265">Domestic Short Hair Tabby</option>
+                    <option value="243">Domestic Long Hair</option>
+                    <option value="109">Golden Retriever</option>
+                    <option value="141">Labrador Retriever</option>
+                    <option value="205">Shih Tzu</option>
+                    <option value="285">Persian</option>
+                    <option value="292">Siamese</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f-color1">Primary Coat Color</label>
+                  <select id="f-color1" name="Color1">
+                    <option value="1">Black</option>
+                    <option value="2">Brown</option>
+                    <option value="3">Golden</option>
+                    <option value="4">Yellow</option>
+                    <option value="5">Cream</option>
+                    <option value="6">Gray</option>
+                    <option value="7">White</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f-size">Adult Size</label>
+                  <select id="f-size" name="MaturitySize">
+                    <option value="1">Small</option>
+                    <option value="2">Medium</option>
+                    <option value="3">Large</option>
+                    <option value="4">Extra Large</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f-fur">Fur Length</label>
+                  <select id="f-fur" name="FurLength">
+                    <option value="1">Short</option>
+                    <option value="2">Medium</option>
+                    <option value="3">Long</option>
+                  </select>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Medical, Fee &amp; Shelter Context</legend>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="f-vacc">Vaccinated</label>
+                  <select id="f-vacc" name="Vaccinated">
+                    <option value="1">Yes (Confirmed)</option>
+                    <option value="2">No</option>
+                    <option value="3">Not Sure / Unlisted</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f-deworm">Dewormed</label>
+                  <select id="f-deworm" name="Dewormed">
+                    <option value="1">Yes (Confirmed)</option>
+                    <option value="2">No</option>
+                    <option value="3">Not Sure / Unlisted</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f-ster">Spayed / Neutered</label>
+                  <select id="f-ster" name="Sterilized">
+                    <option value="1">Yes (Confirmed)</option>
+                    <option value="2">No</option>
+                    <option value="3">Not Sure / Unlisted</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f-health">Health Status</label>
+                  <select id="f-health" name="Health">
+                    <option value="1">Healthy</option>
+                    <option value="2">Minor Injury</option>
+                    <option value="3">Serious Injury</option>
+                    <option value="0">Not Specified</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f-qty">Pets in Listing</label>
+                  <input type="number" id="f-qty" name="Quantity" min="1" max="30" value="1" inputmode="numeric">
+                </div>
+                <div class="field">
+                  <label for="f-fee">Adoption Fee (MYR)</label>
+                  <input type="number" id="f-fee" name="Fee" min="0" max="2000" value="0" inputmode="numeric">
+                </div>
+                <div class="field">
+                  <label for="f-state">State</label>
+                  <select id="f-state" name="State">
+                    <option value="41326">Selangor</option>
+                    <option value="41401">Kuala Lumpur</option>
+                    <option value="41327">Penang</option>
+                    <option value="41336">Johor</option>
+                    <option value="41330">Perak</option>
+                    <option value="41324">Melaka</option>
+                    <option value="41342">Sarawak</option>
+                    <option value="41345">Sabah</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f-backlog">Active Shelter Caseload</label>
+                  <input type="number" id="f-backlog" name="shelter_backlog_count" min="1" max="200" value="24" inputmode="numeric">
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Media &amp; Bio Text</legend>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="f-photos">Photo Count</label>
+                  <input type="number" id="f-photos" name="PhotoAmt" min="0" max="30" value="1" inputmode="numeric">
+                </div>
+                <div class="field">
+                  <label for="f-videos">Video Count</label>
+                  <input type="number" id="f-videos" name="VideoAmt" min="0" max="10" value="0" inputmode="numeric">
+                </div>
+                <div class="field full">
+                  <label for="f-desc">Listing Description</label>
+                  <textarea id="f-desc" name="Description" aria-describedby="desc-hint">Shy dog looking for home.</textarea>
+                  <span class="field-hint" id="desc-hint">Include temperament, kid/pet compatibility, training, vet status, rescue story, and WhatsApp meetup info.</span>
+                  <div class="bucket-chips" id="bucket-chips" aria-label="Bio detail checklist"></div>
+                </div>
+              </div>
+            </fieldset>
+          </form>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:1.25rem; min-inline-size:0;">
+          <div class="card">
+            <h2 class="card-title">Live Prediction &amp; Feature Attribution</h2>
+            <div class="score-header">
+              <div class="gauge-wrap" id="risk-gauge"></div>
+              <div class="score-meta">
+                <div class="score-big" id="coach-risk-pct">--%</div>
+                <div id="coach-risk-badge" style="margin-block:0.3rem;"></div>
+                <div class="small-note" id="coach-latency" style="margin:0;">Inference: -- ms</div>
+                <div class="sub-metrics">
+                  <span>LogReg: <strong id="coach-lr">--%</strong></span>
+                  <span>GBDT: <strong id="coach-gb">--%</strong></span>
+                  <span>Platt Calibrated: <strong id="coach-cal">--%</strong></span>
+                </div>
+              </div>
+            </div>
+
+            <h3 style="font-size:0.95rem; margin:1rem 0 0.5rem;">Top Risk Drivers (red raises stay risk, green lowers it)</h3>
+            <div class="attr-list" id="attr-list"></div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Zero-Cost Counterfactual Coach</h2>
+            <p class="card-desc">Check off free profile fixes below to preview exact model risk reduction before editing on PetFinder.my.</p>
+            <div class="cf-list" id="cf-list"></div>
+            <div class="preview-strip">
+              <div>
+                <div class="small-note" style="margin:0;">Projected risk with selected fixes</div>
+                <strong id="cf-preview-text" style="font-size:1.1rem;">--% &rarr; --%</strong>
+              </div>
+              <div class="toolbar-group">
+                <button type="button" class="btn btn-primary btn-sm" id="btn-apply-fixes">Apply Checked Fixes</button>
+                <button type="button" class="btn btn-accent btn-sm" id="btn-open-share">Build Share Card</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Share & Micro-Fundraising Studio -->
+    <section role="tabpanel" id="panel-share" aria-labelledby="tab-share" hidden="until-found">
+      <div class="panel-inner split-grid">
+        <div style="display:flex; flex-direction:column; gap:1.25rem; min-inline-size:0;">
+          <div class="card">
+            <div class="toolbar" style="margin-block-end:0.65rem;">
+              <div>
+                <h2 class="card-title" style="margin:0;">Plain-Language Adoption Bio</h2>
+                <p class="card-desc" style="margin:0.15rem 0 0;">Ready to paste into PetFinder.my, WhatsApp, Instagram, or Facebook.</p>
+              </div>
+              <div class="toolbar-group" role="group" aria-label="Bio language">
+                <button type="button" class="filter-pill" id="lang-en" aria-pressed="true">English</button>
+                <button type="button" class="filter-pill" id="lang-bm" aria-pressed="false">Bahasa Melayu</button>
+              </div>
+            </div>
+            <label for="generated-bio" class="visually-hidden">Generated adoption bio</label>
+            <textarea id="generated-bio" class="bio-box" readonly></textarea>
+            <div class="toolbar-group" style="margin-block-start:0.65rem;">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-copy-bio">Copy Bio Text</button>
+              <label class="btn btn-sm file-input-wrap" for="photo-upload">
+                <span>Add Local Pet Photo to Card</span>
+                <input type="file" id="photo-upload" accept="image/*">
+              </label>
+              <button type="button" class="btn btn-sm" id="btn-clear-photo">Clear Photo</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Transparent Micro-Fundraising Goal</h2>
+            <p class="card-desc">Itemized shelter vet and food estimate tailored to this pet's medical flags.</p>
+            <ul class="funding-list" id="funding-list"></ul>
+
+            <form id="pledge-form" style="margin-block-start:1rem; padding-block-start:1rem; border-block-start:1px solid var(--border-soft);" aria-label="Simulated sponsor pledge check">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+                <strong style="font-size:0.9rem;">Simulated DuitNow / Stripe Pledge Flow</strong>
+                <span class="status-pill warn">SIMULATED ONLY</span>
+              </div>
+              <p class="small-note">Demonstrates the unit-economic loop and client-side anti-bot checks. No real charge occurs. Production requires server-side Turnstile and signed vet-receipt verification.</p>
+              <div class="pledge-amounts" role="group" aria-label="Select pledge amount">
+                <button type="button" class="filter-pill" data-amt="15" aria-pressed="false">MYR 15</button>
+                <button type="button" class="filter-pill" data-amt="30" aria-pressed="true">MYR 30</button>
+                <button type="button" class="filter-pill" data-amt="60" aria-pressed="false">MYR 60</button>
+                <button type="button" class="filter-pill" data-amt="120" aria-pressed="false">MYR 120</button>
+              </div>
+              <!-- Honeypot field hidden from screen readers and keyboard order -->
+              <div aria-hidden="true" style="position:absolute; left:-9999px;">
+                <label for="hp-website">Leave empty</label>
+                <input type="text" id="hp-website" name="website" tabindex="-1" autocomplete="off">
+              </div>
+              <div style="display:flex; align-items:center; gap:0.5rem; margin-block-end:0.65rem;">
+                <input type="checkbox" id="pledge-confirm" style="inline-size:20px; block-size:20px;">
+                <label for="pledge-confirm" style="font-size:0.86rem;">I understand this is a simulated pledge demo (human confirmation gate).</label>
+              </div>
+              <button type="submit" class="btn btn-accent btn-sm" id="btn-pledge">Simulate Pledge MYR 30</button>
+              <div id="pledge-feedback" aria-live="polite"></div>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="toolbar" style="margin-block-end:0.75rem;">
+            <div>
+              <h2 class="card-title" style="margin:0;">Social Adoption Card (1080&times;1350)</h2>
+              <p class="card-desc" style="margin:0.15rem 0 0;">High-contrast portrait PNG ready for WhatsApp Status, Instagram, and Facebook.</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-download-card">Download PNG Card</button>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="share-canvas" width="540" height="675" aria-label="Preview of downloadable adoption and fundraising card"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Zero-Cost Architecture & Transparency -->
+    <section role="tabpanel" id="panel-transparency" aria-labelledby="tab-transparency" hidden="until-found">
+      <div class="panel-inner">
+        <div class="two-col-even">
+          <div class="card">
+            <h2 class="card-title">Unit Economics per 1,000 Active Monthly Users</h2>
+            <p class="card-desc">Built specifically for the PetFinder.my Budget Deployment rubric ($0.00/mo hosting + inference).</p>
+            <div class="table-wrapper" tabindex="0" role="region" aria-label="Unit economics table">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Architecture</th>
+                    <th scope="col" class="num-col">Hosting</th>
+                    <th scope="col" class="num-col">Inference</th>
+                    <th scope="col" class="num-col">Total / mo</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">FurGood Static Browser ML</th>
+                    <td class="num-col">$0.00</td>
+                    <td class="num-col">$0.00</td>
+                    <td class="num-col"><strong>$0.00</strong></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Cloud CPU API + Managed DB</th>
+                    <td class="num-col">$15.00</td>
+                    <td class="num-col">$12.00</td>
+                    <td class="num-col">$27.00</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Hosted Vision / LLM API Chain</th>
+                    <td class="num-col">$25.00</td>
+                    <td class="num-col">$85-$215</td>
+                    <td class="num-col">$110-$240</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="small-note">At a conservative 1.5% pledge conversion across 1,000 monthly visitors (avg MYR 35 / ~$7.85), gross funds reach ~MYR 525 (~$118/mo) with ~$0.00 infrastructure overhead before standard payment gateway fees.</p>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Live Python-vs-JS Parity Check</h2>
+            <p class="card-desc">Executes all embedded Python validation vectors directly inside your browser right now.</p>
+            <div class="kpi-grid" style="margin-block-end:0.85rem;">
+              <div class="kpi">
+                <div class="kpi-label">Parity Vectors Passed</div>
+                <div class="kpi-value" id="parity-status">--</div>
+                <div class="kpi-note">Tolerance &lt; 1e-6</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Max Abs Diff</div>
+                <div class="kpi-value mono" id="parity-diff" style="font-size:1.15rem;">--</div>
+                <div class="kpi-note" id="parity-latency">Avg latency: -- ms</div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-rerun-parity">Re-run Parity Check</button>
+          </div>
+        </div>
+
+        <div class="two-col-cv">
+          <div class="card">
+            <h2 class="card-title">5-Fold Stratified CV Benchmark</h2>
+            <p class="card-desc" id="cv-desc">Offline synthetic validation metrics (3,000 PetFinder.my-schema listings).</p>
+            <div class="table-wrapper" tabindex="0" role="region" aria-label="Cross-validation benchmark metrics">
+              <table class="compact-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Model</th>
+                    <th scope="col" class="num-col">LogLoss</th>
+                    <th scope="col" class="num-col">ROC-AUC</th>
+                    <th scope="col" class="num-col">Brier</th>
+                    <th scope="col" class="num-col">ECE</th>
+                  </tr>
+                </thead>
+                <tbody id="cv-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Calibration Reliability Curve</h2>
+            <p class="card-desc">Predicted long-stay probability vs observed frequency across 8 bins (dashed = ideal).</p>
+            <div class="chart-box" id="calibration-chart"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Fairness Slice Audit (Species, Age, Coat, Health)</h2>
+          <p class="card-desc">Monitoring calibration gaps across sensitive animal groups so seniors, injured pets, and black-coat animals receive equitable fundraising visibility rather than being buried.</p>
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="Fairness audit across pet slices">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Dimension</th>
+                  <th scope="col">Slice</th>
+                  <th scope="col" class="num-col">n</th>
+                  <th scope="col" class="num-col">Base Rate</th>
+                  <th scope="col" class="num-col">Mean Pred</th>
+                  <th scope="col" class="num-col">Cal Gap</th>
+                  <th scope="col" class="num-col">AUC</th>
+                  <th scope="col" class="num-col">Recall@0.45</th>
+                </tr>
+              </thead>
+              <tbody id="fairness-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Honest Scope &amp; Limitations</h2>
+          <ul class="plain-list">
+            <li>Default packaged metrics come from an offline synthetic 3,000-listing validation cohort calibrated to published PetFinder.my AdoptionSpeed class priors (0: 2.74%, 1: 20.61%, 2: 26.92%, 3: 21.74%, 4: 27.99%). No restricted Kaggle CSV or scraped PetFinder.my pages are redistributed in this repo.</li>
+            <li>The companion Kaggle Notebook automatically detects official <code class="mono">/kaggle/input/petfinder-ai-fur-good/</code> or <code class="mono">petfinder-adoption-prediction/</code> files, retrains the same pipeline, benchmarks optional scikit-learn and LightGBM references, and regenerates <code class="mono">adoptability_model.json</code>.</li>
+            <li>Counterfactual recommendations show observational correlations (what complete listings exhibit), not guaranteed causal adoption outcomes.</li>
+            <li>In-browser anti-abuse gates (honeypot, interaction check, duplicate Jaccard detector, cooldown) demonstrate defense-in-depth UI. Real payment processing requires server-side verification, signed clinic receipts, and webhook reconciliation.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>FurGood Copilot &middot; MIT License (code) &middot; Built for PetFinder.my AI Fur Good</span>
+      <span>
+        <a href="https://github.com/baijl9924/petfinder-ai-fur-good" rel="noopener">GitHub Repository</a>
+        &middot;
+        <a href="https://www.kaggle.com/competitions/petfinder-ai-fur-good" rel="noopener">Kaggle Competition</a>
+      </span>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
